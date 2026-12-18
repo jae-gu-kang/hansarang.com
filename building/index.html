@@ -952,6 +952,40 @@ body.present .key-hint{display:none}
   .crit-row .bar i{width:var(--w)!important}
   h1.giant .blk.o .wipe{background-position:0 0%}
 }
+/* ---------- 모바일 · 태블릿 : 도면은 화면 폭에 맞추고, 눌러서 크게 · 작은 글자 키움 ---------- */
+.svg-zoom{display:none}
+.plan-view figure.drawing{display:none;flex:none;margin:auto;padding:0;border:0;overflow:visible;font-family:var(--sans)}
+.plan-view.is-svg figure.drawing{display:block}
+.plan-view.is-svg > img{display:none}
+.plan-view figure.drawing > svg{width:auto!important;min-width:0!important;max-width:none!important;max-height:none!important}
+@media(max-width:899px){
+  figure.drawing{padding:8px 8px 6px;overflow-x:visible}
+  figure.drawing svg.plan,figure.drawing svg.prof,.el-stage{min-width:0}
+  figure.drawing > svg{cursor:zoom-in}
+  .svg-zoom{display:block;width:100%;margin:8px 0 4px;padding:11px 12px;font:inherit;font-size:14px;font-weight:800;line-height:1;color:var(--ink);background:#fff;border:1.5px solid var(--ink);border-radius:999px;cursor:pointer}
+  /* 본문 크기에서는 핵심 글자만 크게, 나머지는 '크게 보기'에서 */
+  figure.drawing.page-fig svg.plan:not(.wide) tspan + tspan,
+  figure.drawing.page-fig svg.plan .loclab.old,figure.drawing.page-fig svg.plan .loclab.road,figure.drawing.page-fig svg.plan .loclab.apt,
+  figure.drawing.page-fig svg.plan .oldch text.d,figure.drawing.page-fig svg.plan .note.tiny,
+  figure.drawing.page-fig svg.prof .tick.sub,figure.drawing.page-fig svg.prof .alab,figure.drawing.page-fig svg.prof .rhs,figure.drawing.page-fig svg.prof .rcap{display:none}
+  figure.drawing.page-fig svg.plan .calo{font-size:34px}
+  figure.drawing.page-fig svg.plan:not(.wide) .loclab,figure.drawing.page-fig svg.plan .oldch text{font-size:27px}
+  figure.drawing.page-fig svg.plan .vlab,figure.drawing.page-fig svg.plan .core{font-size:27px}
+  figure.drawing.page-fig svg.plan .core.big{font-size:44px}
+  figure.drawing.page-fig svg.plan .core.sub,figure.drawing.page-fig svg.plan .note,figure.drawing.page-fig svg.plan:not(.wide) .scale text{font-size:24px}
+  figure.drawing.page-fig svg.plan .dim text{font-size:19px}
+  figure.drawing.page-fig svg.prof{overflow:visible}
+  figure.drawing.page-fig svg.prof .tick,figure.drawing.page-fig svg.prof .dlab{font-size:22px}
+  table.tbl .pt{white-space:nowrap}
+  table.tbl{min-width:0;font-size:14px}
+  table.tbl.t-wide{min-width:820px}
+  table.tbl th,table.tbl td{padding:10px 8px}
+  .src-note,.fact .s,.stat .s,.note-cell p,.tbl-cap,table.tbl .dim2,.floor .fp span,.why-item p,.arch-item span,
+  .b-step span,.b-caveat,.done-row span,.ask-col li small,.dwg-cap,.side .fig-note,.map-cap,figure.drawing figcaption,.to-fig figcaption{font-size:14px}
+  .sec-head .en,.fact .k,.stat .k,.zoom-rail,.map-head .chip,.map-head .mnote,.map-frame .tag,table.tbl th,.floor .fh,.floor .fh em,.floor .fh em.vt,
+  .must-head span,.must-item .tag,.why-head span,.arch-item .k,.to-card .th .no,.to-row .lb,.b-step .no,.done-row .dt,.crit-row .cl2 span,.ask-col h3 span,
+  .index-body .vs,.nleg,.ty-foot .sign,.el-toggle button,.mass3d.on .m3-info,.mass3d.on .m3-hint{font-size:12.5px;letter-spacing:.04em}
+}
 </style>
 </head>
 <body>
@@ -1231,7 +1265,7 @@ body.present .key-hint{display:none}
     <div class="map-step reveal">
       <div class="map-head"><span class="chip">MAP 04</span><b>경계 변점 좌표와 형상의 특징</b><span class="mnote">COORDINATES</span></div>
       <div class="tablewrap">
-        <table class="tbl">
+        <table class="tbl t-wide">
           <thead><tr><th>변점</th><th class="num">도면좌표 X (mm)</th><th class="num">Y (mm)</th><th class="num">추정 TM E (m)</th><th class="num">N (m)</th><th>위도 · 경도 (환산)</th><th class="num">다음 점까지</th><th class="num">방위각</th><th class="num">내각</th></tr></thead>
           <tbody>
             <tr><td class="pt">P0</td><td class="num">752,540.0</td><td class="num">384,095.4</td><td class="num">184,855.33</td><td class="num">557,776.23</td><td class="dim2">37.619457, 126.828456</td><td class="num"><b>20.608 m</b></td><td class="num">105.48°</td><td class="num">90.37°</td></tr>
@@ -1766,7 +1800,13 @@ document.querySelectorAll('.crit-row').forEach(el=>io.observe(el));
       var cs=getComputedStyle(s);
       var room=avail-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
       var h=inn.getBoundingClientRect().height+accordionExtra(inn)*pz;
-      if(h>room+1) inn.style.zoom=Math.max(.6,Math.floor(pz*(room-2)/h*1000)/1000);
+      /* 축소하면 줄바꿈이 달라져 높이가 다시 변하므로, 들어갈 때까지 다시 잰다 */
+      var z=pz;
+      for(var n=0;n<5&&h>room+1&&z>.6;n++){
+        z=Math.max(.6,Math.floor(z*(room-2)/h*1000)/1000);
+        inn.style.zoom=z;
+        h=inn.getBoundingClientRect().height+accordionExtra(inn)*z;
+      }
     });
   }
 
@@ -1870,6 +1910,11 @@ document.querySelectorAll('.crit-row').forEach(el=>io.observe(el));
   fit();
   if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fit);
   window.addEventListener('load',fit);
+  /* 나중에 불러오는 도면 이미지가 뜨면 높이가 달라지므로 다시 맞춤 */
+  var iT;
+  document.querySelectorAll('.slide img[loading=lazy]').forEach(function(m){
+    if(!m.complete) m.addEventListener('load',function(){clearTimeout(iT);iT=setTimeout(fit,80)});
+  });
 
   /* 넓은 화면 첫 방문 시 조작 안내 */
   if(desk.matches){
@@ -2213,26 +2258,48 @@ document.addEventListener('DOMContentLoaded',function(){
 /* ===== 도면 전체화면 : 버튼 → 도면만 브라우저 세로 가득 · ＋/－ 확대·축소 · 끌어서 이동 · ESC / 닫기 ===== */
 (function(){
   var view=document.createElement('div'); view.className='plan-view'; view.setAttribute('role','dialog'); view.setAttribute('aria-modal','true'); view.setAttribute('aria-label','도면 전체화면');
-  view.innerHTML='<div class="pv-bar"><button type="button" data-z="out" aria-label="축소" title="축소 ( - )">－</button><button type="button" class="pv-pct" data-z="fit" aria-label="화면 세로에 맞춤" title="화면 세로에 맞춤 ( 0 )">100%</button><button type="button" data-z="in" aria-label="확대" title="확대 ( + )">＋</button><button type="button" class="pv-close" aria-label="닫기">✕ 닫기</button></div><img alt="" draggable="false">';
+  view.innerHTML='<div class="pv-bar"><button type="button" data-z="out" aria-label="축소" title="축소 ( - )">－</button><button type="button" class="pv-pct" data-z="fit" aria-label="화면 세로에 맞춤" title="화면 세로에 맞춤 ( 0 )">100%</button><button type="button" data-z="in" aria-label="확대" title="확대 ( + )">＋</button><button type="button" class="pv-close" aria-label="닫기">✕ 닫기</button></div><img alt="" draggable="false"><figure class="drawing"></figure>';
   document.body.appendChild(view);
   var img=view.querySelector('img'),bar=view.querySelector('.pv-bar'),btnClose=view.querySelector('.pv-close'),pct=view.querySelector('.pv-pct'),opener=null,scale=1;
+  var svgBox=view.querySelector('figure'),cur=img,base=1;   /* cur = 보고 있는 도면(사진 또는 SVG) · base = 처음 배율 */
   var MIN=0.5,MAX=5,STEP=1.25;
   function isOpen(){return view.classList.contains('open')}
   /* 배율 = 화면 세로 대비 도면 높이 · 화면 가운데 지점을 고정한 채 확대·축소 */
   function setScale(z){
-    z=Math.min(MAX,Math.max(MIN,Math.round(z*100)/100));
-    var cw=view.clientWidth,ch=view.clientHeight,r=img.getBoundingClientRect();
+    z=Math.min(MAX,Math.max(Math.min(MIN,base),Math.round(z*100)/100));
+    var cw=view.clientWidth,ch=view.clientHeight,r=cur.getBoundingClientRect();
     var fx=r.width?(cw/2-r.left)/r.width:.5,fy=r.height?(ch/2-r.top)/r.height:.5;
-    scale=z; img.style.height=(z*100)+'vh'; img.style.height=(z*100)+'dvh';
+    scale=z; cur.style.height=(z*100)+'vh'; cur.style.height=(z*100)+'dvh';
     pct.textContent=Math.round(z*100)+'%';
-    var r2=img.getBoundingClientRect();
+    var r2=cur.getBoundingClientRect();
     view.scrollLeft+=(r2.left+fx*r2.width)-cw/2; view.scrollTop+=(r2.top+fy*r2.height)-ch/2;
   }
   function open(src,alt,from){
+    cur=img; base=1; view.classList.remove('is-svg'); svgBox.textContent='';
     img.src=src; img.alt=alt||''; opener=from||null; scale=1; img.style.height=''; pct.textContent='100%';
     view.classList.add('open'); document.documentElement.classList.add('pv-lock');
     view.scrollTop=0; view.scrollLeft=(view.scrollWidth-view.clientWidth)/2; btnClose.focus();
   }
+  /* 본문에 그려진 SVG 도면 : 복사본을 크게 — 글자를 읽을 수 있는 폭(약 1100px)에서 시작 */
+  function openSvg(svg,from){
+    var c=svg.cloneNode(true),vb=svg.viewBox.baseVal,rn=c.querySelector('.range .rn');
+    c.removeAttribute('style'); if(c.classList.contains('prof')) c.classList.add('on');
+    if(rn) rn.textContent=rn.getAttribute('data-to');
+    svgBox.textContent=''; svgBox.appendChild(c); cur=c; opener=from||null;
+    view.classList.add('open','is-svg'); document.documentElement.classList.add('pv-lock');
+    base=Math.min(1,Math.round(1100*vb.height/vb.width/view.clientHeight*100)/100); setScale(base);
+    view.scrollTop=(view.scrollHeight-view.clientHeight)/2; view.scrollLeft=(view.scrollWidth-view.clientWidth)/2; btnClose.focus();
+  }
+  var small=matchMedia('(max-width:899px)');
+  document.querySelectorAll('figure.drawing').forEach(function(f){
+    if(view.contains(f)) return;
+    var sv=f.querySelector('svg.plan:not(.el3d),svg.prof'); if(!sv) return;
+    f.classList.add('page-fig');
+    var b=document.createElement('button'); b.type='button'; b.className='svg-zoom'; b.textContent='⤢ 도면 크게 보기';
+    b.addEventListener('click',function(){openSvg(sv,b)});
+    (sv.closest('.el-stage')||sv).insertAdjacentElement('afterend',b);
+    if(!sv.closest('.el-stage')) sv.addEventListener('click',function(){if(small.matches) openSvg(sv,b)});
+  });
   function close(){
     if(!isOpen()) return;
     view.classList.remove('open','drag'); document.documentElement.classList.remove('pv-lock');
@@ -2246,7 +2313,7 @@ document.addEventListener('DOMContentLoaded',function(){
     var b=e.target.closest('button'); if(!b) return;
     if(b===btnClose) return close();
     var z=b.getAttribute('data-z');
-    if(z==='in') setScale(scale*STEP); else if(z==='out') setScale(scale/STEP); else if(z==='fit') setScale(1);
+    if(z==='in') setScale(scale*STEP); else if(z==='out') setScale(scale/STEP); else if(z==='fit') setScale(base);
   });
   /* 끌어서 이동 (마우스) · 끌지 않고 바깥 여백을 누르면 닫힘 */
   var drag=null;
@@ -2272,7 +2339,7 @@ document.addEventListener('DOMContentLoaded',function(){
     if(!e.ctrlKey&&!e.metaKey&&!e.altKey){
       if(k==='+'||k==='='){e.preventDefault();e.stopImmediatePropagation();setScale(scale*STEP);return}
       if(k==='-'||k==='_'){e.preventDefault();e.stopImmediatePropagation();setScale(scale/STEP);return}
-      if(k==='0'){e.preventDefault();e.stopImmediatePropagation();setScale(1);return}
+      if(k==='0'){e.preventDefault();e.stopImmediatePropagation();setScale(base);return}
     }
     if(/^(Arrow|Page|Home|End| |f|F)/.test(k)) e.stopImmediatePropagation();
   },true);
